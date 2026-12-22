@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Check the release or request approval to publish v1.1.0
+        required: true
+        type: choice
+        default: verify
+        options: [verify, publish]
 
 permissions:
   contents: read
@@ -18,9 +25,61 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Manual release runs always test the source of the reviewed package.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'b0768b36a6f559965a1295e54c9820165b54166d' || github.sha }}
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: '3.4'
       - name: Run every test file
         run: ruby -Ilib -e 'Dir["test/*_test.rb"].sort.each { |file| require_relative file }'
       - run: gem build sign-pad.gemspec --strict
+
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-ruby'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Keep the release checks in this workflow, separate from writable release assets.
+      - &release-files
+        name: Verify the v1.1.0 tag and release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.1.0" --jq .sha)
+          test "$commit" = 'b0768b36a6f559965a1295e54c9820165b54166d'
+          gh release download v1.1.0 -R "$GITHUB_REPOSITORY" --dir dist \
+            --pattern sign-pad-1.1.0.gem
+          cd dist
+          sha256sum --check --strict <<'SUMS'
+          2199744d642f3e51b88cf997572fa7078f27b5f8aeafb05dec98228992025588  sign-pad-1.1.0.gem
+          SUMS
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - name: Install the release gem
+        run: |
+          gem install --local --no-document dist/sign-pad-1.1.0.gem
+          ruby -rsign-pad -e 'abort unless SignSecure::VERSION == "1.1.0"'
+
+  publish:
+    needs: [test, verify]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-ruby' && inputs.operation == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: rubygems-sign-pad
+    concurrency: rubygems-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *release-files
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - name: Obtain a short-lived gem push credential
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: ${{ secrets.RUBYGEMS_OWNER }}
+      - run: gem push dist/sign-pad-1.1.0.gem --host https://rubygems.org
