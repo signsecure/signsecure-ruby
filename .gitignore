@@ -1,0 +1,15 @@
+# Gem build output
+*.gem
+/pkg/
+
+# Docs / coverage
+/.yardoc/
+/doc/
+/coverage/
+
+# Bundler
+/.bundle/
+/vendor/bundle/
+
+# Editor / OS
+.DS_Store

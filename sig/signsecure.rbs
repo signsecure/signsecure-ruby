@@ -1,0 +1,379 @@
+# RBS type signatures for the SignSecure Ruby SDK.
+#
+# These signatures mirror the public API of lib/signsecure.
+
+module SignSecure
+  VERSION: String
+
+  # --- Errors ---------------------------------------------------------------
+
+  class Error < StandardError
+    def retryable?: () -> bool
+  end
+
+  class ConfigurationError < Error
+  end
+
+  class NetworkError < Error
+    attr_reader cause_error: Exception?
+    def initialize: (?String message, ?cause_error: Exception?) -> void
+    def retryable?: () -> bool
+  end
+
+  class TimeoutError < Error
+    attr_reader cause_error: Exception?
+    def initialize: (?String message, ?cause_error: Exception?) -> void
+    def retryable?: () -> bool
+  end
+
+  class ApiError < Error
+    attr_reader status_code: Integer
+    attr_reader code: String?
+    attr_reader details: untyped
+    attr_reader request_id: String?
+    attr_reader timestamp: String?
+    attr_reader body: Hash[String, untyped]?
+
+    def initialize: (String message, status_code: Integer, ?code: String?,
+                     ?details: untyped, ?request_id: String?, ?timestamp: String?,
+                     ?body: Hash[String, untyped]?) -> void
+    def retryable?: () -> bool
+    def field_errors: () -> Hash[String, Array[String]]?
+    def details_hash: () -> Hash[untyped, untyped]
+
+    def self.from_response: (status: Integer, body: Hash[String, untyped]?,
+                             ?retry_after: (Integer | Float)?) -> ApiError
+    def self.error_class_for: (status: Integer, code: String?, message: String?) -> Class
+    def self.usage_limit?: (String?) -> bool
+  end
+
+  class AuthenticationError < ApiError
+  end
+
+  class PermissionError < ApiError
+  end
+
+  class NotFoundError < ApiError
+  end
+
+  class ValidationError < ApiError
+  end
+
+  class ConflictError < ApiError
+  end
+
+  class RateLimitError < ApiError
+    attr_reader retry_after: (Integer | Float)?
+    def initialize: (String message, ?retry_after: (Integer | Float)?, **untyped) -> void
+    def retryable?: () -> bool
+  end
+
+  class ServerError < ApiError
+    def retryable?: () -> bool
+  end
+
+  # --- Enums ----------------------------------------------------------------
+
+  module Enums
+    module Base
+      def values: () -> Array[String]
+      def valid?: (String?) -> bool
+      def cast: (String?) -> String?
+    end
+
+    module EnvelopeStatus
+      extend Base
+      DRAFT: String
+      ESTAMPING: String
+      EXPIRED: String
+      PENDING: String
+      COMPLETED: String
+      REJECTED: String
+      FAILED: String
+    end
+
+    module RecipientRole
+      extend Base
+      SIGNER: String
+      APPROVER: String
+      CC: String
+    end
+
+    module SignatureMethod
+      extend Base
+      ELECTRONIC: String
+      DSC_USB: String
+      AADHAAR_OTP: String
+      ALL: String
+    end
+
+    module VerificationMethod
+      extend Base
+      LINK_ONLY: String
+      EMAIL_VERIFICATION: String
+      WHATSAPP_VERIFICATION: String
+      EMAIL_OR_WHATSAPP_VERIFICATION: String
+    end
+
+    module WorkflowMode
+      extend Base
+      SEQUENTIAL: String
+      PARALLEL: String
+    end
+
+    module EmailNotificationPreference
+      extend Base
+      ALL: String
+      COMPLETION_ONLY: String
+      NONE: String
+    end
+
+    module WhatsappNotificationPreference
+      extend Base
+      ALL: String
+      COMPLETION_ONLY: String
+      NONE: String
+    end
+
+    module FieldType
+      extend Base
+      TEXT: String
+      TEXTAREA: String
+      EMAIL: String
+      NUMBER: String
+      DATE: String
+      CHECKBOX: String
+      RADIO: String
+      DROPDOWN: String
+      SIGNATURE: String
+      IMAGE: String
+      STAMP: String
+    end
+
+    module RecipientStatus
+      extend Base
+      PENDING: String
+      SIGNED: String
+      APPROVED: String
+      EXPIRED: String
+      REJECTED: String
+    end
+
+    module TemplateStatus
+      extend Base
+      ACTIVE: String
+      ARCHIVED: String
+    end
+
+    module CreditTransactionType
+      extend Base
+      CONSUME: String
+      ADD: String
+      REFUND: String
+    end
+
+    module CreditTransactionSource
+      extend Base
+      API: String
+      BILLING: String
+      DASHBOARD: String
+    end
+
+    module TextPlacementPosition
+      extend Base
+      ABOVE: String
+      BELOW: String
+    end
+
+    module RadioLayout
+      extend Base
+      AUTO: String
+      MANUAL: String
+    end
+
+    module RadioDirection
+      extend Base
+      VERTICAL: String
+      HORIZONTAL: String
+    end
+
+    module FontFamily
+      extend Base
+      SANS_SERIF: String
+      SERIF: String
+      MONOSPACE: String
+    end
+
+    module FontWeight
+      extend Base
+      NORMAL: String
+      BOLD: String
+    end
+
+    module FontStyle
+      extend Base
+      NORMAL: String
+      ITALIC: String
+    end
+  end
+
+  # --- Configuration & Client ----------------------------------------------
+
+  class Configuration
+    DEFAULT_BASE_URL: String
+    LOCAL_BASE_URL: String
+    DEFAULT_TIMEOUT: Integer
+    DEFAULT_MAX_RETRIES: Integer
+    API_KEY_ENV: String
+    WORKSPACE_HEADER: String
+
+    attr_reader api_key: String
+    attr_reader workspace_id: String?
+    attr_reader base_url: String
+    attr_reader timeout: Numeric
+    attr_reader max_retries: Integer
+    attr_reader user_agent: String
+    attr_reader default_headers: Hash[String, String]
+
+    def initialize: (?api_key: String?, ?base_url: String?, ?timeout: Numeric?,
+                     ?max_retries: Integer?, ?user_agent: String?,
+                     ?workspace_id: String?, ?default_headers: Hash[untyped, untyped]?) -> void
+    def default_user_agent: () -> String
+    def self.validate_workspace_id!: (String) -> String
+  end
+
+  class Client
+    attr_reader config: Configuration
+    attr_reader transport: Transport
+
+    def initialize: (?api_key: String?, ?base_url: String?, ?timeout: Numeric?,
+                     ?max_retries: Integer?, ?user_agent: String?,
+                     ?default_headers: Hash[untyped, untyped]?,
+                     ?workspace_id: String?, ?transport: Transport?) -> void
+    def base_url: () -> String
+    def health: () -> Resources::Health
+    def envelopes: () -> Resources::Envelopes
+    def recipients: () -> Resources::Recipients
+    def form_fields: () -> Resources::FormFields
+    def templates: () -> Resources::Templates
+    def credits: () -> Resources::Credits
+    def workflows: () -> Resources::Workflows
+  end
+
+  # --- Transport ------------------------------------------------------------
+
+  class Transport
+    BASE_DELAY: Float
+    MAX_DELAY: Float
+    BODYLESS_METHODS: Array[Symbol]
+
+    attr_reader config: Configuration
+
+    def initialize: (Configuration config, ?sleeper: (^(Numeric) -> void)?) -> void
+    def request: (Symbol method, String path, ?query: Hash[untyped, untyped]?,
+                  ?body: untyped, ?headers: Hash[untyped, untyped]?,
+                  ?auth: bool) -> untyped
+    def url_for: (String path) -> String
+  end
+
+  # --- Pagination -----------------------------------------------------------
+
+  class Page
+    include Enumerable[untyped]
+
+    attr_reader items: Array[untyped]
+    attr_reader page_info: Models::PageInfo?
+
+    def initialize: (items: Array[untyped], ?page_info: Models::PageInfo?,
+                     ?fetch_page: (^(Integer) -> Page)?) -> void
+    def self.from_body: (Hash[untyped, untyped]? body, model: untyped,
+                         ?fetch_page: (^(Integer) -> Page)?) -> Page
+    def each: () { (untyped) -> void } -> void
+            | () -> Enumerator[untyped, void]
+    def auto_paging_each: () { (untyped) -> void } -> void
+                        | () -> Enumerator[untyped, void]
+    def next_page?: () -> bool
+    def next_page: () -> Page?
+  end
+
+  # --- Uploader -------------------------------------------------------------
+
+  class Uploader
+    DEFAULT_CONTENT_TYPE: String
+
+    def initialize: (?timeout: Numeric, ?sleeper: untyped) -> void
+    def upload: (Models::PresignedPostUpload upload, untyped file,
+                 ?file_name: String?, ?content_type: String) -> bool
+  end
+
+  # --- Resource clients -----------------------------------------------------
+
+  module Resources
+    class BaseResource
+      def initialize: (Client client) -> void
+    end
+
+    class Health < BaseResource
+      def check: () -> Models::HealthStatus
+      def info: () -> Models::ApiInfo
+    end
+
+    class Envelopes < BaseResource
+      def create: (Models::CreateEnvelopeRequest request) -> Models::CreateEnvelopeResponse
+      def list: (?page: Integer?, ?limit: Integer?, ?status: String?, ?search: String?) -> Page
+      def get: (String envelope_id) -> Models::Envelope
+      def update: (String envelope_id, (Models::UpdateEnvelopeRequest | Hash[untyped, untyped]) request) -> Models::UpdateEnvelopeResponse
+      def delete: (String envelope_id) -> nil
+      def generate_upload_url: (String envelope_id, ?untyped request) -> Models::GenerateUploadUrlResponse
+      def get_download_url: (String envelope_id) -> Models::DownloadInfo
+      def send: (String envelope_id, ?untyped request) -> Models::SendEnvelopeResponse
+      def get_status: (String envelope_id) -> Models::SigningProgress
+      def cancel: (String envelope_id, ?untyped request) -> Models::CancelSigningResponse
+      def create_and_upload: (untyped file, Models::CreateEnvelopeRequest request) -> Models::CreateEnvelopeResponse
+      def upload_file: (Models::PresignedPostUpload upload, untyped file, ?file_name: String?) -> bool
+    end
+
+    class Recipients < BaseResource
+      def add: (String envelope_id, Models::AddRecipientsRequest request) -> Models::AddRecipientsResponse
+      def list: (String envelope_id) -> Array[Models::Recipient]
+      def remove: (String envelope_id, String recipient_id) -> nil
+      def send_reminder: (String envelope_id, String recipient_id, ?untyped request) -> Models::SendReminderResponse
+    end
+
+    class FormFields < BaseResource
+      def save: (String envelope_id, Models::SaveFieldsRequest request) -> Models::SaveFormFieldsResponse
+      def list: (String envelope_id) -> Models::FieldCollection
+      def delete_all: (String envelope_id) -> nil
+      def delete: (String envelope_id, String field_id) -> nil
+      def get_values: (String envelope_id) -> Models::FieldCollection
+    end
+
+    class Templates < BaseResource
+      def create: (Models::CreateTemplateRequest request) -> Models::CreateTemplateResponse
+      def list: (?page: Integer?, ?limit: Integer?, ?status: String?, ?search: String?,
+                 ?sort_by: String?, ?sort_order: String?) -> Page
+      def get: (String template_id) -> Models::Template
+      def update: (String template_id, Models::UpdateTemplateRequest request) -> Models::UpdateTemplateResponse
+      def delete: (String template_id) -> nil
+      def create_envelope: (String template_id, Models::CreateEnvelopeFromTemplateRequest request) -> Models::CreateEnvelopeFromTemplateResponse
+      def duplicate: (String template_id, ?Models::DuplicateTemplateRequest? request) -> Models::DuplicateTemplateResponse
+      def create_and_upload: (untyped file, Models::CreateTemplateRequest request) -> Models::CreateTemplateResponse
+      def upload_file: (Models::PresignedPostUpload upload, untyped file, ?file_name: String?) -> bool
+    end
+
+    class Workflows < BaseResource
+      def list: () -> Array[Models::WorkflowDefinition]
+      def create: (Hash[untyped, untyped] body) -> Hash[String, untyped]
+      def get: (String id) -> Models::WorkflowDefinition
+      def update: (String id, Hash[untyped, untyped] body) -> Models::WorkflowDefinition
+      def publish: (String id) -> Models::WorkflowVersion
+      def run: (String id, Hash[untyped, untyped] body) -> Models::WorkflowRun
+    end
+
+    class Credits < BaseResource
+      def get_balance: () -> Models::CreditBalance
+      def list_transactions: (?page: Integer?, ?limit: Integer?, ?type: String?) -> Page
+      def get_usage: (?start_date: String?, ?end_date: String?) -> Models::CreditUsage
+    end
+  end
+end

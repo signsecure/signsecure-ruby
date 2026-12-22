@@ -1,0 +1,762 @@
+# RBS type signatures for SignSecure::Models.
+
+module SignSecure
+  module Models
+    module Base
+      def self?.fetch: (Hash[untyped, untyped]? hash, String key) -> untyped
+      def self?.map_array: (Array[untyped]? value, Class klass) -> Array[untyped]?
+      def self?.build: (Hash[untyped, untyped]? value, Class klass) -> untyped
+      def self?.dump: (untyped value) -> untyped
+      def self?.compact: (Hash[String, untyped] pairs) -> Hash[String, untyped]
+    end
+
+    class PageInfo
+      attr_reader page: Integer?
+      attr_reader limit: Integer?
+      attr_reader total: Integer?
+      attr_reader total_pages: Integer?
+      attr_reader has_next: bool?
+      attr_reader has_previous: bool?
+      def initialize: (?page: Integer?, ?limit: Integer?, ?total: Integer?,
+                       ?total_pages: Integer?, ?has_next: bool?, ?has_previous: bool?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> PageInfo?
+      def has_next?: () -> bool
+      def has_previous?: () -> bool
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class Position
+      attr_reader page_number: Integer
+      attr_reader x: Numeric
+      attr_reader y: Numeric
+      attr_reader width: Numeric
+      attr_reader height: Numeric
+      def initialize: (page_number: Integer, x: Numeric, y: Numeric,
+                       width: Numeric, height: Numeric) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> Position?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class TextPlacement
+      attr_reader type: String
+      attr_reader search_text: String
+      attr_reader pages: Array[Integer]?
+      attr_reader position: String?
+      attr_reader gap: Numeric?
+      attr_reader width: Numeric?
+      attr_reader height: Numeric?
+      def initialize: (search_text: String, ?pages: Array[Integer]?, ?position: String?,
+                       ?gap: Numeric?, ?width: Numeric?, ?height: Numeric?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> TextPlacement?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CoordinatePlacement
+      attr_reader type: String
+      attr_reader positions: Array[Position]
+      def initialize: (positions: Array[Position]) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CoordinatePlacement?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    module SignaturePlacement
+      def self?.from_hash: (Hash[untyped, untyped]?) -> (TextPlacement | CoordinatePlacement)?
+    end
+
+    class WorkflowObject
+      attr_reader attributes: Hash[String, untyped]
+      def initialize: (?Hash[untyped, untyped] attributes) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> instance
+      def []: (String | Symbol) -> untyped
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class WorkflowDefinition < WorkflowObject
+    end
+
+    class WorkflowVersion < WorkflowObject
+    end
+
+    class WorkflowRun < WorkflowObject
+    end
+
+    class WorkflowConfig
+      attr_reader mode: String?
+      attr_reader verification_method: String?
+      attr_reader message: String?
+      attr_reader redirect_url: String?
+      attr_reader email_notifications: String?
+      attr_reader whatsapp_notifications: String?
+      def initialize: (?mode: String?, ?verification_method: String?, ?message: String?,
+                       ?redirect_url: String?, ?email_notifications: String?,
+                       ?whatsapp_notifications: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> WorkflowConfig?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class RecipientInput
+      attr_reader name: String
+      attr_reader email: String?
+      attr_reader phone: String?
+      attr_reader order: Integer?
+      attr_reader role: String?
+      attr_reader signature_method: String?
+      attr_reader verification_method: String?
+      attr_reader signature_placement: (TextPlacement | CoordinatePlacement)?
+      attr_reader id: String?
+      def initialize: (name: String, ?email: String?, ?phone: String?, ?order: Integer?,
+                       ?role: String?, ?signature_method: String?,
+                       ?verification_method: String?,
+                       ?signature_placement: (TextPlacement | CoordinatePlacement)?,
+                       ?id: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> RecipientInput?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class FieldValidationRules
+      attr_reader min: Numeric?
+      attr_reader max: Numeric?
+      attr_reader pattern: String?
+      attr_reader min_length: Integer?
+      attr_reader max_length: Integer?
+      def initialize: (?min: Numeric?, ?max: Numeric?, ?pattern: String?,
+                       ?min_length: Integer?, ?max_length: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> FieldValidationRules?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class RadioOption
+      attr_reader value: String
+      attr_reader label: String?
+      attr_reader page_number: Integer?
+      attr_reader x: Numeric?
+      attr_reader y: Numeric?
+      attr_reader width: Numeric?
+      attr_reader height: Numeric?
+      def initialize: (value: String, ?label: String?, ?page_number: Integer?,
+                       ?x: Numeric?, ?y: Numeric?, ?width: Numeric?, ?height: Numeric?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> RadioOption?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class RadioGroupConfig
+      attr_reader options: Array[RadioOption]
+      attr_reader layout: String?
+      attr_reader direction: String?
+      attr_reader spacing: Numeric?
+      attr_reader radio_size: Numeric?
+      attr_reader label_font_size: Numeric?
+      def initialize: (options: Array[RadioOption], ?layout: String?, ?direction: String?,
+                       ?spacing: Numeric?, ?radio_size: Numeric?, ?label_font_size: Numeric?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> RadioGroupConfig?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class FormFieldInput
+      attr_reader type: String
+      attr_reader field_key: String
+      attr_reader page_number: Integer
+      attr_reader x: Numeric
+      attr_reader y: Numeric
+      attr_reader width: Numeric
+      attr_reader height: Numeric
+      attr_reader label: String?
+      attr_reader required: bool?
+      attr_reader placeholder: String?
+      attr_reader recipient_id: String?
+      attr_reader default_value: untyped
+      attr_reader multiline: bool?
+      attr_reader show_label: bool?
+      attr_reader options: Array[String]?
+      attr_reader radio_group: RadioGroupConfig?
+      attr_reader validation: FieldValidationRules?
+      attr_reader read_only: bool?
+      attr_reader font_family: String?
+      attr_reader font_weight: String?
+      attr_reader font_style: String?
+      attr_reader font_size: Numeric?
+      attr_reader text_color: String?
+      attr_reader checkbox_size: Numeric?
+      attr_reader checkbox_label_font_size: Numeric?
+      def initialize: (type: String, field_key: String, page_number: Integer,
+                       x: Numeric, y: Numeric, width: Numeric, height: Numeric,
+                       ?label: String?, ?required: bool?, ?placeholder: String?,
+                       ?recipient_id: String?, ?default_value: untyped, ?multiline: bool?,
+                       ?show_label: bool?, ?options: Array[String]?,
+                       ?radio_group: RadioGroupConfig?, ?validation: FieldValidationRules?,
+                       ?read_only: bool?, ?font_family: String?, ?font_weight: String?,
+                       ?font_style: String?, ?font_size: Numeric?, ?text_color: String?,
+                       ?checkbox_size: Numeric?, ?checkbox_label_font_size: Numeric?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> FormFieldInput?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class FormField
+      attr_reader id: String
+      attr_reader type: String?
+      attr_reader field_key: String?
+      attr_reader page_number: Integer?
+      attr_reader x: Numeric?
+      attr_reader y: Numeric?
+      attr_reader width: Numeric?
+      attr_reader height: Numeric?
+      attr_reader label: String?
+      attr_reader required: bool?
+      attr_reader read_only: bool?
+      attr_reader recipient_id: String?
+      attr_reader default_value: untyped
+      attr_reader placeholder: String?
+      attr_reader options: Array[String]?
+      attr_reader validation: FieldValidationRules?
+      attr_reader multiline: bool?
+      attr_reader show_label: bool?
+      attr_reader font_family: String?
+      attr_reader font_weight: String?
+      attr_reader font_style: String?
+      attr_reader font_size: Numeric?
+      attr_reader text_color: String?
+      attr_reader checkbox_size: Numeric?
+      attr_reader checkbox_label_font_size: Numeric?
+      attr_reader radio_group: RadioGroupConfig?
+      def initialize: (id: String, ?type: String?, ?field_key: String?, ?page_number: Integer?,
+                       ?x: Numeric?, ?y: Numeric?, ?width: Numeric?, ?height: Numeric?,
+                       ?label: String?, ?required: bool?, ?read_only: bool?,
+                       ?recipient_id: String?, ?default_value: untyped, ?placeholder: String?,
+                       ?options: Array[String]?, ?validation: FieldValidationRules?,
+                       ?multiline: bool?, ?show_label: bool?, ?font_family: String?,
+                       ?font_weight: String?, ?font_style: String?, ?font_size: Numeric?,
+                       ?text_color: String?, ?checkbox_size: Numeric?,
+                       ?checkbox_label_font_size: Numeric?, ?radio_group: RadioGroupConfig?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> FormField?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class FilledValue
+      attr_reader id: String?
+      attr_reader field_id: String?
+      attr_reader recipient_id: String?
+      attr_reader value: untyped
+      attr_reader filled_at: String?
+      def initialize: (?id: String?, ?field_id: String?, ?recipient_id: String?,
+                       ?value: untyped, ?filled_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> FilledValue?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class PresignedPostUpload
+      attr_reader url: String
+      attr_reader fields: Hash[String, String]
+      def initialize: (url: String, fields: Hash[String, String]) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> PresignedPostUpload?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class Recipient
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader email: String?
+      attr_reader phone: String?
+      attr_reader role: String?
+      attr_reader order: Integer?
+      attr_reader status: String?
+      attr_reader signature_method: String?
+      def initialize: (?id: String?, ?name: String?, ?email: String?, ?phone: String?,
+                       ?role: String?, ?order: Integer?, ?status: String?,
+                       ?signature_method: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> Recipient?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateEnvelopeRequest
+      attr_reader file_name: String
+      attr_reader title: String?
+      attr_reader recipients: Array[RecipientInput]?
+      attr_reader workflow: WorkflowConfig?
+      def initialize: (file_name: String, ?title: String?,
+                       ?recipients: Array[RecipientInput]?, ?workflow: WorkflowConfig?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateEnvelopeRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateEnvelopeResponse
+      attr_reader id: String?
+      attr_reader title: String?
+      attr_reader file_name: String?
+      attr_reader status: String?
+      attr_reader file_key: String?
+      attr_reader upload: PresignedPostUpload?
+      attr_reader expires_in: Integer?
+      attr_reader max_file_size: Integer?
+      attr_reader created_at: String?
+      attr_reader recipients_added: Integer?
+      def initialize: (?id: String?, ?title: String?, ?file_name: String?, ?status: String?,
+                       ?file_key: String?, ?upload: PresignedPostUpload?, ?expires_in: Integer?,
+                       ?max_file_size: Integer?, ?created_at: String?,
+                       ?recipients_added: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateEnvelopeResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class Envelope
+      attr_reader id: String?
+      attr_reader title: String?
+      attr_reader status: String?
+      attr_reader file_key: String?
+      attr_reader created_at: String?
+      attr_reader updated_at: String?
+      def initialize: (?id: String?, ?title: String?, ?status: String?, ?file_key: String?,
+                       ?created_at: String?, ?updated_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> Envelope?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class EnvelopeSummary
+      attr_reader id: String?
+      attr_reader title: String?
+      attr_reader status: String?
+      attr_reader created_at: String?
+      attr_reader updated_at: String?
+      attr_reader total_recipients: Integer?
+      attr_reader completed_actions: Integer?
+      def initialize: (?id: String?, ?title: String?, ?status: String?, ?created_at: String?,
+                       ?updated_at: String?, ?total_recipients: Integer?,
+                       ?completed_actions: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> EnvelopeSummary?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class AddRecipientsRequest
+      attr_reader recipients: Array[RecipientInput]
+      attr_reader replace_existing: bool?
+      def initialize: (recipients: Array[RecipientInput], ?replace_existing: bool?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> AddRecipientsRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SaveFieldsRequest
+      attr_reader fields: Array[FormFieldInput]
+      attr_reader replace_existing: bool?
+      def initialize: (fields: Array[FormFieldInput], ?replace_existing: bool?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SaveFieldsRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SendEnvelopeRequest
+      def initialize: () -> void
+      def self.from_hash: (?Hash[untyped, untyped]?) -> SendEnvelopeRequest
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SentRecipient
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader email: String?
+      attr_reader role: String?
+      attr_reader order: Integer?
+      attr_reader status: String?
+      attr_reader action_url: String?
+      def initialize: (?id: String?, ?name: String?, ?email: String?, ?role: String?,
+                       ?order: Integer?, ?status: String?, ?action_url: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SentRecipient?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SentWorkflow
+      attr_reader mode: String?
+      attr_reader verification_method: String?
+      attr_reader message: String?
+      attr_reader reminder_every_hours: Numeric?
+      attr_reader expires_at: String?
+      attr_reader email_notifications: String?
+      attr_reader whatsapp_notifications: String?
+      def initialize: (?mode: String?, ?verification_method: String?, ?message: String?,
+                       ?reminder_every_hours: Numeric?, ?expires_at: String?,
+                       ?email_notifications: String?, ?whatsapp_notifications: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SentWorkflow?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SendEnvelopeResponse
+      attr_reader message: String?
+      attr_reader envelope_id: String?
+      attr_reader status: String?
+      attr_reader recipients: Array[SentRecipient]?
+      attr_reader workflow: SentWorkflow?
+      def initialize: (?message: String?, ?envelope_id: String?, ?status: String?,
+                       ?recipients: Array[SentRecipient]?, ?workflow: SentWorkflow?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SendEnvelopeResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SigningProgressRecipient
+      attr_reader name: String?
+      attr_reader email: String?
+      attr_reader status: String?
+      attr_reader signed_at: String?
+      attr_reader order: Integer?
+      def initialize: (?name: String?, ?email: String?, ?status: String?,
+                       ?signed_at: String?, ?order: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SigningProgressRecipient?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SigningProgress
+      attr_reader envelope_id: String?
+      attr_reader status: String?
+      attr_reader total_recipients: Integer?
+      attr_reader completed_count: Integer?
+      attr_reader percentage: Numeric?
+      attr_reader recipients: Array[SigningProgressRecipient]?
+      def initialize: (?envelope_id: String?, ?status: String?, ?total_recipients: Integer?,
+                       ?completed_count: Integer?, ?percentage: Numeric?,
+                       ?recipients: Array[SigningProgressRecipient]?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SigningProgress?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateTemplateRequest
+      attr_reader name: String
+      attr_reader file_name: String
+      attr_reader description: String?
+      attr_reader recipients: Array[RecipientInput]?
+      attr_reader workflow: WorkflowConfig?
+      attr_reader form_fields: Array[Hash[String, untyped]]?
+      def initialize: (name: String, file_name: String, ?description: String?,
+                       ?recipients: Array[RecipientInput]?, ?workflow: WorkflowConfig?,
+                       ?form_fields: Array[Hash[String, untyped]]?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateTemplateRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateTemplateResponse
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader file_name: String?
+      attr_reader file_key: String?
+      attr_reader upload: PresignedPostUpload?
+      attr_reader expires_in: Integer?
+      attr_reader max_file_size: Integer?
+      attr_reader created_at: String?
+      attr_reader recipients_count: Integer?
+      def initialize: (?id: String?, ?name: String?, ?file_name: String?, ?file_key: String?,
+                       ?upload: PresignedPostUpload?, ?expires_in: Integer?,
+                       ?max_file_size: Integer?, ?created_at: String?,
+                       ?recipients_count: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateTemplateResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class Template
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader description: String?
+      attr_reader file_name: String?
+      attr_reader file_size: Integer?
+      attr_reader status: String?
+      attr_reader recipients: Array[Recipient]?
+      attr_reader form_fields: Array[Hash[String, untyped]]?
+      attr_reader workflow: WorkflowConfig?
+      attr_reader usage_count: Integer?
+      attr_reader last_used_at: String?
+      attr_reader created_at: String?
+      attr_reader updated_at: String?
+      def initialize: (?id: String?, ?name: String?, ?description: String?, ?file_name: String?,
+                       ?file_size: Integer?, ?status: String?, ?recipients: Array[Recipient]?,
+                       ?form_fields: Array[Hash[String, untyped]]?,
+                       ?workflow: WorkflowConfig?, ?usage_count: Integer?, ?last_used_at: String?,
+                       ?created_at: String?, ?updated_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> Template?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class TemplateSummary
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader description: String?
+      attr_reader file_name: String?
+      attr_reader status: String?
+      attr_reader usage_count: Integer?
+      attr_reader recipients_count: Integer?
+      attr_reader created_at: String?
+      attr_reader updated_at: String?
+      def initialize: (?id: String?, ?name: String?, ?description: String?, ?file_name: String?,
+                       ?status: String?, ?usage_count: Integer?, ?recipients_count: Integer?,
+                       ?created_at: String?, ?updated_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> TemplateSummary?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreditTransaction
+      attr_reader id: String?
+      attr_reader type: String?
+      attr_reader amount: Numeric?
+      attr_reader balance_after: Numeric?
+      attr_reader reason: String?
+      attr_reader description: String?
+      attr_reader envelope_id: String?
+      attr_reader document_id: String?
+      attr_reader signature_method: String?
+      attr_reader source: String?
+      attr_reader created_at: String?
+      def initialize: (?id: String?, ?type: String?, ?amount: Numeric?, ?balance_after: Numeric?,
+                       ?reason: String?, ?description: String?, ?envelope_id: String?,
+                       ?signature_method: String?, ?source: String?, ?created_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreditTransaction?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreditBalance
+      attr_reader context: String?
+      attr_reader balance: Numeric?
+      attr_reader total_used: Numeric?
+      attr_reader total_added: Numeric?
+      attr_reader organization_id: String?
+      attr_reader wallet_balance: Numeric?
+      attr_reader allocated: Numeric?
+      attr_reader used: Numeric?
+      attr_reader allocated_credits: Numeric?
+      attr_reader used_allocated_credits: Numeric?
+      attr_reader remaining_credits: Numeric?
+      def initialize: (?context: String?, ?balance: Numeric?, ?total_used: Numeric?,
+                       ?total_added: Numeric?, ?organization_id: String?,
+                       ?wallet_balance: Numeric?, ?allocated: Numeric?, ?used: Numeric?,
+                       ?remaining_credits: Numeric?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreditBalance?
+      def personal?: () -> bool
+      def organization?: () -> bool
+      def owner?: () -> bool
+      def member?: () -> bool
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreditUsagePeriod
+      attr_reader start_date: String?
+      attr_reader end_date: String?
+      def initialize: (?start_date: String?, ?end_date: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreditUsagePeriod?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreditUsageBreakdown
+      attr_reader document_signing: Numeric?
+      attr_reader aadhaar_esign: Numeric?
+      def initialize: (?document_signing: Numeric?, ?aadhaar_esign: Numeric?,
+                       ?by_reason: Hash[String, Numeric]) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreditUsageBreakdown?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreditUsage
+      attr_reader total_used: Numeric?
+      attr_reader period: CreditUsagePeriod?
+      attr_reader breakdown: CreditUsageBreakdown?
+      def initialize: (?total_used: Numeric?, ?period: CreditUsagePeriod?,
+                       ?breakdown: CreditUsageBreakdown?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreditUsage?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    # --- Operation request/response models --------------------------
+
+    class UpdateEnvelopeRequest
+      attr_reader title: String
+      def initialize: (title: String) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> UpdateEnvelopeRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class UpdateEnvelopeResponse
+      attr_reader id: String?
+      attr_reader title: String?
+      attr_reader updated_at: String?
+      def initialize: (?id: String?, ?title: String?, ?updated_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> UpdateEnvelopeResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class GenerateUploadUrlResponse
+      attr_reader upload: PresignedPostUpload?
+      attr_reader file_key: String?
+      attr_reader expires_in: Integer?
+      attr_reader max_file_size: Integer?
+      def initialize: (?upload: PresignedPostUpload?, ?file_key: String?,
+                       ?expires_in: Integer?, ?max_file_size: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> GenerateUploadUrlResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class DownloadInfo
+      attr_reader url: String?
+      attr_reader expires_in: Integer?
+      attr_reader file_name: String?
+      def initialize: (?url: String?, ?expires_in: Integer?, ?file_name: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> DownloadInfo?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CancelSigningResponse
+      attr_reader message: String?
+      attr_reader envelope_id: String?
+      attr_reader status: String?
+      def initialize: (?message: String?, ?envelope_id: String?, ?status: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CancelSigningResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class AddRecipientsResponse
+      attr_reader message: String?
+      attr_reader recipients: Array[Recipient]
+      def initialize: (?message: String?, ?recipients: Array[Recipient]?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> AddRecipientsResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SendReminderResponse
+      attr_reader message: String?
+      attr_reader recipient_id: String?
+      attr_reader recipient_email: String?
+      attr_reader reminders_sent: Integer?
+      attr_reader recipient_phone: String?
+      attr_reader deliveries: Array[Hash[String, untyped]]?
+      attr_reader resend_available_at: String?
+      def initialize: (?message: String?, ?recipient_id: String?,
+                       ?recipient_email: String?, ?reminders_sent: Integer?,
+                       ?recipient_phone: String?, ?deliveries: Array[Hash[String, untyped]]?,
+                       ?resend_available_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SendReminderResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class SaveFormFieldsResponse
+      attr_reader message: String?
+      attr_reader fields: Array[FormField]
+      attr_reader total: Integer?
+      def initialize: (?message: String?, ?fields: Array[FormField]?, ?total: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> SaveFormFieldsResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class FieldCollection
+      include Enumerable[untyped]
+      attr_reader items: Array[untyped]
+      attr_reader total: Integer?
+      def initialize: (items: Array[untyped], ?total: Integer?) -> void
+      def self.from_body: (Hash[untyped, untyped]? body, model: untyped) -> FieldCollection
+      def each: () { (untyped) -> void } -> void
+              | () -> Enumerator[untyped, void]
+      def size: () -> Integer
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class UpdateTemplateRequest
+      attr_reader name: String?
+      attr_reader description: String?
+      attr_reader workflow: WorkflowConfig?
+      attr_reader status: String?
+      attr_reader form_fields: Array[Hash[String, untyped]]?
+      attr_reader recipients: Array[RecipientInput]?
+      def initialize: (?name: String?, ?description: String?, ?workflow: WorkflowConfig?,
+                       ?status: String?, ?form_fields: Array[Hash[String, untyped]]?,
+                       ?recipients: Array[RecipientInput]?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> UpdateTemplateRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class UpdateTemplateResponse
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader description: String?
+      attr_reader recipients_count: Integer?
+      attr_reader status: String?
+      attr_reader form_fields_count: Integer?
+      attr_reader updated_at: String?
+      def initialize: (?id: String?, ?name: String?, ?description: String?,
+                       ?recipients_count: Integer?, ?updated_at: String?,
+                       ?status: String?, ?form_fields_count: Integer?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> UpdateTemplateResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class RecipientMapping
+      attr_reader template_recipient_id: String
+      attr_reader name: String
+      attr_reader email: String?
+      attr_reader phone: String?
+      def initialize: (template_recipient_id: String, name: String,
+                       ?email: String?, ?phone: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> RecipientMapping?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateEnvelopeFromTemplateRequest
+      attr_reader title: String
+      attr_reader recipient_mapping: Array[RecipientMapping]
+      attr_reader workflow: WorkflowConfig?
+      attr_reader prefill_values: Array[Hash[String, untyped]]?
+      def initialize: (title: String, recipient_mapping: Array[RecipientMapping],
+                       ?workflow: WorkflowConfig?, ?prefill_values: Array[Hash[String, untyped]]?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateEnvelopeFromTemplateRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class CreateEnvelopeFromTemplateResponse
+      attr_reader envelope_id: String?
+      attr_reader message: String?
+      attr_reader status: String?
+      def initialize: (?envelope_id: String?, ?message: String?, ?status: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> CreateEnvelopeFromTemplateResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class DuplicateTemplateRequest
+      attr_reader new_name: String?
+      def initialize: (?new_name: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> DuplicateTemplateRequest?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class DuplicateTemplateResponse
+      attr_reader id: String?
+      attr_reader name: String?
+      attr_reader created_at: String?
+      def initialize: (?id: String?, ?name: String?, ?created_at: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> DuplicateTemplateResponse?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class HealthStatus
+      attr_reader status: String?
+      attr_reader timestamp: String?
+      attr_reader version: String?
+      def initialize: (?status: String?, ?timestamp: String?, ?version: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> HealthStatus?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class ApiInfoEndpoints
+      attr_reader envelopes: String?
+      attr_reader credits: String?
+      attr_reader templates: String?
+      attr_reader webhooks: String?
+      attr_reader workflows: String?
+      attr_reader estamping: String?
+      attr_reader reports: String?
+      def initialize: (?envelopes: String?, ?credits: String?,
+                       ?templates: String?, ?webhooks: String?,
+                       ?workflows: String?, ?estamping: String?, ?reports: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> ApiInfoEndpoints?
+      def to_h: () -> Hash[String, untyped]
+    end
+
+    class ApiInfo
+      attr_reader name: String?
+      attr_reader version: String?
+      attr_reader endpoints: ApiInfoEndpoints?
+      attr_reader documentation: String?
+      def initialize: (?name: String?, ?version: String?,
+                       ?endpoints: ApiInfoEndpoints?, ?documentation: String?) -> void
+      def self.from_hash: (Hash[untyped, untyped]?) -> ApiInfo?
+      def to_h: () -> Hash[String, untyped]
+    end
+  end
+end
