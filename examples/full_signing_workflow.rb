@@ -6,7 +6,7 @@
 # Set SIGNSECURE_API_KEY and SIGNER_EMAIL, then run:
 #   ruby examples/full_signing_workflow.rb path/to/contract.pdf
 
-require "signsecure"
+require "sign-pad"
 
 M = SignSecure::Models
 E = SignSecure::Enums

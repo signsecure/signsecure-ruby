@@ -5,7 +5,7 @@
 # Run with:
 #   SIGNSECURE_API_KEY=signsecure_live_xxx ruby examples/quickstart.rb path/to/contract.pdf
 
-require "signsecure"
+require "sign-pad"
 
 M = SignSecure::Models
 E = SignSecure::Enums

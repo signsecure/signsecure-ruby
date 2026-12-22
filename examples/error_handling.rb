@@ -6,7 +6,7 @@
 # Run with:
 #   SIGNSECURE_API_KEY=signsecure_live_xxx ruby examples/error_handling.rb
 
-require "signsecure"
+require "sign-pad"
 
 client = SignSecure::Client.new(api_key: ENV.fetch("SIGNSECURE_API_KEY"))
 

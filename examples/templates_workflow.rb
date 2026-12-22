@@ -6,7 +6,7 @@
 # Run with:
 #   SIGNSECURE_API_KEY=signsecure_live_xxx ruby examples/templates_workflow.rb path/to/nda.pdf
 
-require "signsecure"
+require "sign-pad"
 
 M = SignSecure::Models
 E = SignSecure::Enums

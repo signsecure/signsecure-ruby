@@ -3,11 +3,11 @@
 require_relative "lib/signsecure/version"
 
 Gem::Specification.new do |spec|
-  spec.name        = "signsecure"
+  spec.name        = "sign-pad"
   spec.version     = SignSecure::VERSION
-  spec.summary     = "Official Ruby SDK for the SignSecure e-signature API"
+  spec.summary     = "Official Sign-Pad SDK for Ruby by SignSecure"
   spec.description = <<~DESC
-    The official Ruby client library for the SignSecure e-signature REST API.
+    The official Ruby client library for Sign-Pad, the e-signature platform by SignSecure.
     Create envelopes, upload PDFs, add recipients and form fields, send documents
     for signing, track signing progress, manage templates, and inspect credit
     usage. Fully typed models, a typed error hierarchy, automatic pagination, and

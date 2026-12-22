@@ -1,4 +1,4 @@
-# SignSecure Ruby SDK for SignPad
+# Sign-Pad Ruby SDK by SignSecure
 
 This server-side client targets [REST API v1](https://docs.signpad.signsecure.in/docs/api-reference).
 The default base URL is `https://api.signpad.signsecure.in/api/v1`.
@@ -7,17 +7,19 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Ruby 3.0 or later. Install the SDK from [RubyGems](https://rubygems.org/gems/signsecure/versions/1.0.0).
+Use Ruby 3.0 or later. Install the SDK from [RubyGems](https://rubygems.org/gems/sign-pad/versions/1.1.0).
 
 ```bash
-gem install signsecure -v 1.0.0
+gem install sign-pad -v 1.1.0
 ```
 
 For Bundler projects, add this entry to your Gemfile and run `bundle install`.
 
 ```ruby
-gem "signsecure", "1.0.0"
+gem "sign-pad", "1.1.0"
 ```
+
+Upgrading from `signsecure`? Use `require "sign-pad"`. Existing `SignSecure::Client` calls stay the same.
 
 ### Install from source
 
@@ -28,13 +30,13 @@ Extract the ZIP and keep the directory name shown in the install command.
 Use Ruby 3.0 or later. Add the local gem to your Gemfile, then run `bundle install`.
 
 ```ruby
-gem "signsecure", path: "./signsecure-ruby"
+gem "sign-pad", path: "./signsecure-ruby"
 ```
 
 ## Check your balance
 
 ```ruby
-require "signsecure"
+require "sign-pad"
 
 client = SignSecure::Client.new(api_key: ENV.fetch("SIGNSECURE_API_KEY"))
 credits = client.credits.get_balance
@@ -49,7 +51,7 @@ bound to a single scope. Check `context` for `personal`, `organization` or
 
 ## Send a document
 
-Follow the [full signing example](https://github.com/signsecure/signsecure-ruby/blob/v1.0.0/examples/full_signing_workflow.rb) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
+Follow the [full signing example](https://github.com/signsecure/signsecure-ruby/blob/v1.1.0/examples/full_signing_workflow.rb) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
 Sending can use credits and notify recipients. The upload helper creates a draft,
 then posts the signed form and PDF to storage. Send the draft only after the upload succeeds.
 
@@ -228,7 +230,7 @@ This SDK follows [Semantic Versioning](https://semver.org):
 The current version is available programmatically:
 
 ```ruby
-SignSecure::VERSION   # => "1.0.0"
+SignSecure::VERSION   # => "1.1.0"
 ```
 
 It is also sent to the API on every request as

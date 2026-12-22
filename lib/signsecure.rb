@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
-# SignSecure — the official Ruby client library for the SignSecure e-signature
-# REST API.
+# Official Ruby SDK for Sign-Pad by SignSecure.
 #
-# Require +"signsecure"+ and construct a {SignSecure::Client} to get started.
+# Require +"sign-pad"+ and construct a {SignSecure::Client} to get started.
 # The SDK is built entirely on the Ruby standard library (net/http, json, uri)
 # and has zero runtime gem dependencies.
 #
 # @example
-#   require "signsecure"
+#   require "sign-pad"
 #   client = SignSecure::Client.new(api_key: "signsecure_live_xxx")
 #
 # @see https://docs.signpad.signsecure.in
