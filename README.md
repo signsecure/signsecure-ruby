@@ -7,16 +7,16 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Ruby 3.0 or later. Download [signsecure-1.0.0.gem](https://github.com/signsecure/signsecure-ruby/releases/download/v1.0.0/signsecure-1.0.0.gem) and run
+Use Ruby 3.0 or later. Install the SDK from [RubyGems](https://rubygems.org/gems/signsecure/versions/1.0.0).
 
 ```bash
-gem install --local ./signsecure-1.0.0.gem
+gem install signsecure -v 1.0.0
 ```
 
-For Bundler, pin the release in your Gemfile and run `bundle install`.
+For Bundler projects, add this entry to your Gemfile and run `bundle install`.
 
 ```ruby
-gem "signsecure", git: "https://github.com/signsecure/signsecure-ruby.git", tag: "v1.0.0"
+gem "signsecure", "1.0.0"
 ```
 
 ### Install from source
@@ -41,7 +41,7 @@ credits = client.credits.get_balance
 puts "#{credits.context} #{credits.balance}"
 ```
 
-Run `bundle exec ruby balance.rb`. Add `workspace_id: "slug:acme"` to the constructor to select a workspace with an All resources key.
+Run `ruby balance.rb` or `bundle exec ruby balance.rb` for Bundler projects. Add `workspace_id: "slug:acme"` to the constructor to select a workspace with an All resources key.
 
 An All resources key defaults to personal data. Omit the selector for keys
 bound to a single scope. Check `context` for `personal`, `organization` or
