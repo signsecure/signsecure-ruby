@@ -1,0 +1,85 @@
+name: SDK CI and RubyGems
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Check the release or request approval to publish v1.0.0
+        required: true
+        type: choice
+        default: verify
+        options: [verify, publish]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Manual release runs always test the source of the reviewed package.
+          ref: ${{ github.event_name == 'workflow_dispatch' && '1bda96d4c54ea00c2fa526c613409afbd5e876c3' || github.sha }}
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - name: Run every test file
+        run: ruby -Ilib -e 'Dir["test/*_test.rb"].sort.each { |file| require_relative file }'
+      - run: gem build signsecure.gemspec --strict
+
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-ruby'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Keep the release checks in this workflow, separate from writable release assets.
+      - &release-files
+        name: Verify the v1.0.0 tag and release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0" --jq .sha)
+          test "$commit" = '1bda96d4c54ea00c2fa526c613409afbd5e876c3'
+          gh release download v1.0.0 -R "$GITHUB_REPOSITORY" --dir dist \
+            --pattern signsecure-1.0.0.gem
+          cd dist
+          sha256sum --check --strict <<'SUMS'
+          bbd12d2f157097da833732b7abbf4685ff44a14936cca5106f9f2c88b05cdd2a  signsecure-1.0.0.gem
+          SUMS
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - name: Install the release gem
+        run: |
+          gem install --local --no-document dist/signsecure-1.0.0.gem
+          ruby -rsignsecure -e 'abort unless SignSecure::VERSION == "1.0.0"'
+
+  publish:
+    needs: [test, verify]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-ruby' && inputs.operation == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: rubygems
+    concurrency: rubygems-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *release-files
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - name: Obtain a short-lived gem push credential
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: ${{ secrets.RUBYGEMS_OWNER }}
+      - run: gem push dist/signsecure-1.0.0.gem --host https://rubygems.org
