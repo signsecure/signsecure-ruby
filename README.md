@@ -7,16 +7,16 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Ruby 3.0 or later. Install the SDK from [RubyGems](https://rubygems.org/gems/sign-pad/versions/1.1.0).
+Use Ruby 3.0 or later. Install the SDK from [RubyGems](https://rubygems.org/gems/sign-pad/versions/1.2.0).
 
 ```bash
-gem install sign-pad -v 1.1.0
+gem install sign-pad -v 1.2.0
 ```
 
 For Bundler projects, add this entry to your Gemfile and run `bundle install`.
 
 ```ruby
-gem "sign-pad", "1.1.0"
+gem "sign-pad", "1.2.0"
 ```
 
 Upgrading from `signsecure`? Use `require "sign-pad"`. Existing `SignSecure::Client` calls stay the same.
@@ -51,7 +51,7 @@ bound to a single scope. Check `context` for `personal`, `organization` or
 
 ## Send a document
 
-Follow the [full signing example](https://github.com/signsecure/signsecure-ruby/blob/v1.1.0/examples/full_signing_workflow.rb) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
+Follow the [full signing example](https://github.com/signsecure/signsecure-ruby/blob/v1.2.0/examples/full_signing_workflow.rb) with a test PDF. Set `SIGNER_EMAIL` to an address you control before running it.
 Sending can use credits and notify recipients. The upload helper creates a draft,
 then posts the signed form and PDF to storage. Send the draft only after the upload succeeds.
 
@@ -216,8 +216,21 @@ fetch propagate (they are not swallowed).
 Each attempt has a 30-second timeout by default. The client retries GET requests
 up to twice on transient failures such as HTTP 429, 5xx, timeouts or connection
 errors. A 403 usage limit stops immediately. Writes and PDF uploads are
-attempted once. If a send or launch times out, check for an existing document
-before trying again. Keep the API error's `requestId` for support.
+attempted once. Keep the API error's `requestId` for support.
+
+### Repeat a request safely
+
+A send that times out may still have worked. Give the action a key, and make the
+same call with the same key to repeat it:
+
+```ruby
+client.with_idempotency_key("order-1042-send").envelopes.send(id)
+```
+
+For 24 hours a repeated `POST` returns the first answer and does nothing new.
+Use one key for one action. Without a key, check for an existing document before
+you try again. See [the error codes](https://docs.signpad.signsecure.in/docs/api-reference#repeat-requests-safely)
+for a key that is still in use or was used for another request.
 
 ## Versioning
 
@@ -230,7 +243,7 @@ This SDK follows [Semantic Versioning](https://semver.org):
 The current version is available programmatically:
 
 ```ruby
-SignSecure::VERSION   # => "1.1.0"
+SignSecure::VERSION   # => "1.2.0"
 ```
 
 It is also sent to the API on every request as

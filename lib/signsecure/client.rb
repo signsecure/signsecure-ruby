@@ -64,6 +64,22 @@ module SignSecure
       @transport = transport || Transport.new(@config)
     end
 
+    # A client that sends +Idempotency-Key+ with every POST, so the same call can
+    # be repeated safely for 24 hours. A repeated request gets the first answer
+    # and does nothing new. Use one key for one action, such as sending one
+    # document, and keep it until that action has succeeded.
+    #
+    # @example
+    #   client.with_idempotency_key("order-1042-send").envelopes.send(id)
+    #
+    # @param key [String] 1 to 255 letters, digits or symbols, without spaces.
+    # @return [Client]
+    # @raise [ConfigurationError] when the key is invalid.
+    def with_idempotency_key(key)
+      keyed = config.with_idempotency_key(key)
+      dup.tap { |copy| copy.reconnect(keyed, transport.with_config(keyed)) }
+    end
+
     # @return [String] the configured base URL.
     def base_url
       config.base_url
@@ -103,5 +119,13 @@ module SignSecure
       @workflows ||= Resources::Workflows.new(self)
     end
 
+    protected
+
+    # The resource clients belong to one client, so a copy starts without them.
+    def reconnect(config, transport)
+      @config = config
+      @transport = transport
+      @health = @envelopes = @recipients = @form_fields = @templates = @credits = @workflows = nil
+    end
   end
 end

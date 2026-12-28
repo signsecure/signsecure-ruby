@@ -30,7 +30,12 @@ module SignSecure
     # @return [String, nil] optional workspace selector for authenticated requests.
     attr_reader :workspace_id
 
+    # @return [String, nil] sent with every POST. Set by {Client#with_idempotency_key}.
+    attr_reader :idempotency_key
+
     WORKSPACE_HEADER = "X-SignSecure-Workspace-Id"
+
+    IDEMPOTENCY_HEADER = "Idempotency-Key"
 
     def self.validate_workspace_id!(value)
       if !value.is_a?(String) || value.empty? || value == "slug:" || value.match?(/[^\x21-\x7e]|,/)
@@ -80,6 +85,17 @@ module SignSecure
       self.class.validate_workspace_id!(@workspace_id) unless @workspace_id.nil?
 
       validate!
+    end
+
+    # @param key [String] 1 to 255 letters, digits or symbols, without spaces.
+    # @return [Configuration] a copy that sends +key+ with every POST.
+    # @raise [ConfigurationError] when the key is invalid.
+    def with_idempotency_key(key)
+      unless key.is_a?(String) && key.match?(/\A[\x21-\x7e]{1,255}\z/)
+        raise ConfigurationError,
+              "An idempotency key must be 1 to 255 letters, digits or symbols, without spaces."
+      end
+      dup.tap { |copy| copy.instance_variable_set(:@idempotency_key, key) }
     end
 
     # @return [String] the default User-Agent, +signsecure-ruby/<VERSION>+.

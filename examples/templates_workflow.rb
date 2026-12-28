@@ -28,7 +28,11 @@ template = client.templates.create_and_upload(
         id: "signer",
         name: "Counterparty",
         role: E::RecipientRole::SIGNER,
-        signature_method: E::SignatureMethod::ELECTRONIC
+        signature_method: E::SignatureMethod::ELECTRONIC,
+        # Where the signature goes, in PDF points from the top left.
+        signature_placement: M::CoordinatePlacement.new(
+          positions: [M::Position.new(page_number: 1, x: 48, y: 600, width: 200, height: 56)]
+        )
       )
     ],
     workflow: M::WorkflowConfig.new(mode: E::WorkflowMode::SEQUENTIAL)

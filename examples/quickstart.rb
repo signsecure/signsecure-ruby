@@ -25,7 +25,11 @@ envelope = client.envelopes.create_and_upload(
         name: "Jane Doe",
         email: "jane@example.com",
         role: E::RecipientRole::SIGNER,
-        signature_method: E::SignatureMethod::ELECTRONIC
+        signature_method: E::SignatureMethod::ELECTRONIC,
+        # Where the signature goes, in PDF points from the top left.
+        signature_placement: M::CoordinatePlacement.new(
+          positions: [M::Position.new(page_number: 1, x: 48, y: 600, width: 200, height: 56)]
+        )
       )
     ]
   )

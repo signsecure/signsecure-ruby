@@ -59,6 +59,7 @@ module SignSecure
       ELECTRONIC  = "electronic"
       DSC_USB     = "dsc_usb"
       AADHAAR_OTP = "aadhaar_otp"
+      AADHAAR_BIOMETRIC = "aadhaar_biometric"
       ALL         = "all"
     end
 

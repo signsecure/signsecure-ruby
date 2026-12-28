@@ -104,6 +104,7 @@ module SignSecure
       ELECTRONIC: String
       DSC_USB: String
       AADHAAR_OTP: String
+      AADHAAR_BIOMETRIC: String
       ALL: String
     end
 

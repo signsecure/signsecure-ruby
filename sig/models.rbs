@@ -101,6 +101,7 @@ module SignSecure
       attr_reader order: Integer?
       attr_reader role: String?
       attr_reader signature_method: String?
+      attr_reader signature_methods: Array[String]?
       attr_reader verification_method: String?
       attr_reader signature_placement: (TextPlacement | CoordinatePlacement)?
       attr_reader id: String?
@@ -108,7 +109,7 @@ module SignSecure
                        ?role: String?, ?signature_method: String?,
                        ?verification_method: String?,
                        ?signature_placement: (TextPlacement | CoordinatePlacement)?,
-                       ?id: String?) -> void
+                       ?id: String?, ?signature_methods: Array[String]?) -> void
       def self.from_hash: (Hash[untyped, untyped]?) -> RecipientInput?
       def to_h: () -> Hash[String, untyped]
     end
@@ -260,9 +261,10 @@ module SignSecure
       attr_reader order: Integer?
       attr_reader status: String?
       attr_reader signature_method: String?
+      attr_reader signature_methods: Array[String]?
       def initialize: (?id: String?, ?name: String?, ?email: String?, ?phone: String?,
                        ?role: String?, ?order: Integer?, ?status: String?,
-                       ?signature_method: String?) -> void
+                       ?signature_method: String?, ?signature_methods: Array[String]?) -> void
       def self.from_hash: (Hash[untyped, untyped]?) -> Recipient?
       def to_h: () -> Hash[String, untyped]
     end

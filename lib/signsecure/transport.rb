@@ -48,6 +48,12 @@ module SignSecure
       @sleeper = sleeper || ->(seconds) { sleep(seconds) }
     end
 
+    # @param config [Configuration]
+    # @return [Transport] this transport with another configuration.
+    def with_config(config)
+      clone.tap { |copy| copy.instance_variable_set(:@config, config) }
+    end
+
     # Perform an HTTP request with retries and typed error mapping.
     #
     # @param method [Symbol] +:get+, +:post+, +:patch+, +:delete+, etc.
@@ -152,6 +158,10 @@ module SignSecure
         req.delete("Authorization")
         req.delete(Configuration::WORKSPACE_HEADER)
       end
+      # The API keeps the answer to a POST only. Other methods are not affected.
+      return unless req.method == "POST" && config.idempotency_key
+
+      req[Configuration::IDEMPOTENCY_HEADER] = config.idempotency_key
     end
 
     # @param body [Object]
